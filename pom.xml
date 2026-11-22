@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  POM agregador: serve apenas para compilar/testar os 3 microsservicos com um unico comando
+  (mvn test). Cada microsservico continua sendo um projeto Spring Boot independente,
+  com seu proprio pom.xml, banco de dados e porta.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>br.com.smartneighborhood</groupId>
+    <artifactId>smart-neighborhood-microsservicos</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>Smart Neighborhood - Microsservicos (Sprint 07)</name>
+
+    <modules>
+        <module>usuarios-service</module>
+        <module>ocorrencias-service</module>
+        <module>reservas-service</module>
+    </modules>
+</project>

@@ -1,0 +1,88 @@
+digraph SmartNeighborhood {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=13, nodesep=0.35, ranksep=0.9, pad=0.3, splines=true, bgcolor="white",
+         label=<<B>Smart Neighborhood - Arquitetura de Microsservicos (Sprint 07)</B><BR/><FONT POINT-SIZE="11">Em verde: os 3 microsservicos implementados nesta Sprint | Linha grossa: comunicacao REST implementada | Tracejado: previsto</FONT>>, labelloc=t];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f3f4f6", color="#6b7280"];
+  edge  [fontname="Helvetica", fontsize=9, color="#4b5563"];
+
+  subgraph cluster_clientes {
+    label="Aplicacoes cliente"; style="rounded,filled"; fillcolor="#fefce8"; color="#ca8a04";
+    app [label="App Mobile\n(Android / iOS)", fillcolor="#fef9c3", color="#ca8a04"];
+    web [label="Painel Web\n(Sindico / Admin)", fillcolor="#fef9c3", color="#ca8a04"];
+  }
+
+  gw   [label="API Gateway\nroteamento, rate limit,\nvalidacao do JWT", fillcolor="#dbeafe", color="#1d4ed8", penwidth=1.5];
+  auth [label="auth-service\nlogin, emissao de JWT,\ntokens temporarios"];
+  dbauth [label="auth-db", shape=cylinder, style=filled, fillcolor=white];
+
+  app -> gw [label="HTTPS\nREST + JSON"];
+  web -> gw [label="HTTPS\nREST + JSON"];
+  gw -> auth [label="REST", style=dashed];
+  auth -> dbauth [arrowhead=none, style=dashed];
+
+  subgraph cluster_impl {
+    label=<<B>Implementados na Sprint 07</B>>; style="rounded,filled,dashed"; fillcolor="#ecfdf5"; color="#047857"; penwidth=2;
+    oco [label=<<B>ocorrencias-service</B><BR/>porta 8082<BR/><FONT POINT-SIZE="9">chamados e fluxo de status</FONT>>, fillcolor="#d1fae5", color="#047857", penwidth=2.5];
+    res [label=<<B>reservas-service</B><BR/>porta 8083<BR/><FONT POINT-SIZE="9">espacos, agenda, conflitos</FONT>>, fillcolor="#d1fae5", color="#047857", penwidth=2.5];
+    usu [label=<<B>usuarios-service</B><BR/>porta 8081<BR/><FONT POINT-SIZE="9">moradores, admins, perfis</FONT>>, fillcolor="#d1fae5", color="#047857", penwidth=2.5];
+    dbo [label="ocorrencias-db\n(H2 arquivo)", shape=cylinder, style=filled, fillcolor="#d1fae5", color="#047857"];
+    dbr [label="reservas-db\n(H2 arquivo)", shape=cylinder, style=filled, fillcolor="#d1fae5", color="#047857"];
+    dbu [label="usuarios-db\n(H2 arquivo)", shape=cylinder, style=filled, fillcolor="#d1fae5", color="#047857"];
+    oco -> dbo [arrowhead=none, color="#047857"];
+    res -> dbr [arrowhead=none, color="#047857"];
+    usu -> dbu [arrowhead=none, color="#047857"];
+    oco -> usu [label="REST  GET /usuarios/{id}", color="#047857", fontcolor="#047857", penwidth=2.5];
+    res -> usu [label="REST  GET /usuarios/{id}", color="#047857", fontcolor="#047857", penwidth=2.5];
+  }
+
+  gw -> oco [label="REST", color="#047857", penwidth=1.5];
+  gw -> res [label="REST", color="#047857", penwidth=1.5];
+  gw -> usu [label="REST", color="#047857", penwidth=1.5];
+
+  subgraph cluster_futuros {
+    label="Previstos (nao implementados nesta Sprint)"; style="rounded,dashed"; color="#9ca3af";
+    com [label="comunidades-service\ncomunidades e membros"];
+    avi [label="avisos-service\navisos e comunicados"];
+    enq [label="enquetes-service\nenquetes e votos"];
+    eve [label="eventos-service\neventos da comunidade"];
+    doc [label="documentos-service\nregulamentos e atas"];
+    rel [label="relatorios-service\nrelatorios administrativos"];
+    dbc [label="comunidades-db", shape=cylinder, style=filled, fillcolor=white];
+    dba [label="avisos-db", shape=cylinder, style=filled, fillcolor=white];
+    dbe [label="enquetes-db", shape=cylinder, style=filled, fillcolor=white];
+    dbev[label="eventos-db", shape=cylinder, style=filled, fillcolor=white];
+    dbd [label="documentos-db", shape=cylinder, style=filled, fillcolor=white];
+    dbrel[label="relatorios-db", shape=cylinder, style=filled, fillcolor=white];
+  }
+  gw -> {com avi enq eve doc rel} [label="REST", style=dashed];
+
+  com -> dbc [arrowhead=none, style=dashed]; avi -> dba [arrowhead=none, style=dashed];
+  enq -> dbe [arrowhead=none, style=dashed]; eve -> dbev [arrowhead=none, style=dashed];
+  doc -> dbd [arrowhead=none, style=dashed]; rel -> dbrel [arrowhead=none, style=dashed];
+
+  com -> usu [label="REST: valida usuario", style=dashed];
+  enq -> com [label="REST: valida membro", style=dashed];
+  auth -> usu [label="REST: dados do usuario", style=dashed];
+
+  mq [label="Broker de mensagens\nRabbitMQ\n(eventos de dominio)", shape=cylinder, style=filled, fillcolor="#dbeafe", color="#1d4ed8"];
+  oco -> mq [label="OcorrenciaStatusAlterado", style=dashed];
+  res -> mq [label="ReservaConfirmada /\nReservaCancelada", style=dashed];
+  avi -> mq [label="AvisoPublicado", style=dashed];
+  eve -> mq [label="EventoCriado", style=dashed];
+
+  noti [label="notificacoes-service\npush e e-mail"];
+  dbn  [label="notificacoes-db", shape=cylinder, style=filled, fillcolor=white];
+  mq -> noti [label="consome", style=dashed];
+  mq -> rel  [label="consome", style=dashed];
+  noti -> dbn [arrowhead=none, style=dashed];
+
+  subgraph cluster_ext {
+    label="Sistemas externos"; style="rounded,filled"; fillcolor="#fffbeb"; color="#b45309";
+    fcm  [label="Firebase Cloud\nMessaging", fillcolor="#fef3c7", color="#b45309"];
+    smtp [label="Servidor SMTP", fillcolor="#fef3c7", color="#b45309"];
+    sto  [label="Armazenamento de arquivos\n(fotos, atas)", fillcolor="#fef3c7", color="#b45309"];
+  }
+  noti -> fcm [label="HTTPS", style=dashed];
+  noti -> smtp [label="SMTP", style=dashed];
+  doc -> sto [label="HTTPS", style=dashed];
+  oco -> sto [label="upload de fotos", style=dashed];
+}

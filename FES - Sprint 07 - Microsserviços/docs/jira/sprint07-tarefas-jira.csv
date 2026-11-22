@@ -1,0 +1,73 @@
+﻿Summary,Issue Type,Description,Assignee,Labels,Labels,Labels,Priority,Sprint
+Definir os microsserviços e suas responsabilidades,Task,"Analisar requisitos (Sprint 02) e propor a divisão em microsserviços por responsabilidade de negócio: nome, responsabilidade, funcionalidades, dados, operações e dependências de cada um.
+
+*Critérios de conclusão:* Tabela de microsserviços em docs/arquitetura.md (seção 2); nenhum serviço criado por entidade sem justificativa; revisada pela equipe.",Leonardo Gabriel Apaza Choque,arquitetura,sprint-07,,High,Sprint 07
+Elaborar o diagrama da arquitetura completa,Task,"Diagrama com clientes, API Gateway, auth, todos os microsserviços, comunicação REST, broker, bancos por serviço e sistemas externos. Destacar os 3 serviços implementados.
+
+*Critérios de conclusão:* docs/diagramas/arquitetura.png/.svg e fonte .dot no repositório; 3 serviços implementados em destaque.",Leonardo Gabriel Apaza Choque,arquitetura,sprint-07,,High,Sprint 07
+Documentar justificativas e decisões arquiteturais,Task,"Responder às perguntas da seção 2.3 (divisão, critérios, comunicação, posse dos dados, benefícios e dificuldades) e os critérios de escolha dos 3 serviços.
+
+*Critérios de conclusão:* Seções 3 e 4 de docs/arquitetura.md completas e contextualizadas no Smart Neighborhood.",Leonardo Gabriel Apaza Choque,arquitetura,documentacao,sprint-07,High,Sprint 07
+"Criar projeto usuarios-service (Spring Boot, porta 8081)",Task,"Projeto Maven independente com Spring Boot Web, Data JPA, Validation e Actuator. Organização controller/service/repository/model/dto/exception.
+
+*Critérios de conclusão:* Serviço sobe sozinho com mvn spring-boot:run na porta 8081 e /actuator/health responde UP.",Brunno Alves de Campos,usuarios-service,sprint-07,,High,Sprint 07
+Implementar persistência do usuarios-service (H2) e dados iniciais,Task,"Entidade Usuario, repositório JPA, banco H2 em arquivo exclusivo (data/usuarios-db) e carga inicial (admin, Carlos Shine, Alex Aquele).
+
+*Critérios de conclusão:* Dados persistem após reiniciar; nenhum outro serviço acessa este banco.",Brunno Alves de Campos,usuarios-service,persistencia,sprint-07,Medium,Sprint 07
+Implementar endpoints REST de usuários,Task,"GET/POST /usuarios, GET/PUT/DELETE /usuarios/{id}. Regras: e-mail único (409), morador com endereço (422), último admin não pode ser desativado (422), validação (400).
+
+*Critérios de conclusão:* Endpoints retornam JSON e os códigos HTTP documentados em docs/api.md.",Brunno Alves de Campos,usuarios-service,api,sprint-07,High,Sprint 07
+Testes unitários do usuarios-service,Task,"JUnit 5 + Mockito com repositório simulado: cadastro válido, e-mail duplicado, morador sem endereço, usuário inexistente, atualização com e-mail de outro, último admin, desativação.
+
+*Critérios de conclusão:* 7 testes passando com mvn test; casos de sucesso e de erro.",Brunno Alves de Campos,usuarios-service,testes,sprint-07,High,Sprint 07
+Criar projeto ocorrencias-service (porta 8082) e persistência H2,Task,"Projeto Maven independente; entidade Ocorrencia com status (ABERTA, EM_ANALISE, EM_EXECUCAO, RESOLVIDA); banco H2 próprio (data/ocorrencias-db).
+
+*Critérios de conclusão:* Serviço sobe sozinho na porta 8082; dados persistem em banco próprio.",Daniel Augusto dos Santos Monteiro,ocorrencias-service,persistencia,sprint-07,High,Sprint 07
+Implementar endpoints REST de ocorrências,Task,"POST/GET /ocorrencias, GET/DELETE /ocorrencias/{id}, PUT /ocorrencias/{id}/status. Regras: só morador registra, só admin altera, status não retrocede, RESOLVIDA é final.
+
+*Critérios de conclusão:* Endpoints e códigos HTTP conforme docs/api.md.",Daniel Augusto dos Santos Monteiro,ocorrencias-service,api,sprint-07,High,Sprint 07
+Testes unitários do ocorrencias-service,Task,"Mockito simulando repositório e UsuarioClient: registro válido, admin registrando, morador inexistente, serviço indisponível, avanço de status, RESOLVIDA, retrocesso, morador alterando status, exclusão por outro morador.
+
+*Critérios de conclusão:* 9 testes passando com mvn test.",Daniel Augusto dos Santos Monteiro,ocorrencias-service,testes,sprint-07,High,Sprint 07
+Criar projeto reservas-service (porta 8083) e persistência H2,Task,"Projeto Maven independente; entidades Espaco e Reserva; banco H2 próprio (data/reservas-db); carga inicial dos 4 espaços.
+
+*Critérios de conclusão:* Serviço sobe sozinho na porta 8083; GET /espacos lista os espaços.",Cauã Oliveira Prado,reservas-service,persistencia,sprint-07,High,Sprint 07
+Implementar endpoints REST de reservas e regra de conflito,Task,"GET /espacos, GET/POST /reservas, GET /reservas/{id}, PUT /reservas/{id}/cancelamento. Regras: sem sobreposição (409), sem passado, fim > início, máx. 8h, só o dono cancela.
+
+*Critérios de conclusão:* Conflito detectado automaticamente (RS-05); códigos HTTP conforme docs/api.md.",Cauã Oliveira Prado,reservas-service,api,sprint-07,High,Sprint 07
+Testes unitários do reservas-service,Task,"Horário livre, sobreposição, horário adjacente, fim antes do início, passado, duração máxima, espaço inexistente, admin reservando, cancelamentos.
+
+*Critérios de conclusão:* 11 testes do ReservaService passando com mvn test.",Cauã Oliveira Prado,reservas-service,testes,sprint-07,High,Sprint 07
+Implementar comunicação REST reservas-service -> usuarios-service,Task,"UsuarioClient/UsuarioRestClient (RestClient) chamando GET /usuarios/{id} antes de criar reserva; timeout de 3s; URL configurável (USUARIOS_SERVICE_URL).
+
+*Critérios de conclusão:* Reserva só é criada para MORADOR ativo; usuário inexistente -> 422; serviço fora do ar -> 503.",Rodrigo Gomes da Cunha,comunicacao,reservas-service,sprint-07,High,Sprint 07
+Implementar comunicação REST ocorrencias-service -> usuarios-service,Task,"Mesmo cliente REST no ocorrencias-service para validar morador (registro) e admin (alteração de status). Tratamento de falhas de comunicação.
+
+*Critérios de conclusão:* Falhas documentadas na seção 'Comunicação entre microsserviços' de docs/api.md.",Rodrigo Gomes da Cunha,comunicacao,ocorrencias-service,sprint-07,High,Sprint 07
+Testes unitários do cliente REST (MockRestServiceServer),Task,"Simular respostas 200, 404 e 500 do usuarios-service sem iniciá-lo.
+
+*Critérios de conclusão:* 3 testes de UsuarioRestClientTest passando.",Rodrigo Gomes da Cunha,comunicacao,testes,sprint-07,Medium,Sprint 07
+Identificar as funcionalidades que serão testadas,Task,"Levantar, para cada serviço, as regras de negócio e validações mais importantes (mín. 2 funcionalidades e 4 casos por serviço).
+
+*Critérios de conclusão:* Lista aprovada pela equipe e refletida em docs/testes-unitarios.md.",Leonardo Gabriel Apaza Choque,testes,sprint-07,,Medium,Sprint 07
+Executar os testes unitários e registrar os resultados,Task,"Rodar scripts/rodar-testes.bat (mvn test) e guardar saída e relatórios Surefire.
+
+*Critérios de conclusão:* evidencias/testes-unitarios-saida.txt com BUILD SUCCESS e 30 testes, 0 falhas; relatórios em evidencias/surefire/.",Cauã Oliveira Prado,testes,evidencias,sprint-07,High,Sprint 07
+Testar APIs REST e integração entre serviços (curl/Postman),Task,"Executar scripts/testar-apis.bat: inicialização independente, consulta, cadastro/alteração, comunicação entre serviços, erros (400/403/404/409/422) e falha 503.
+
+*Critérios de conclusão:* evidencias/testes-api.txt e logs de inicialização gerados; prints do Postman opcionais.",Rodrigo Gomes da Cunha,testes,api,evidencias,High,Sprint 07
+Montar coleção Postman com dados de exemplo,Task,"Coleção com variáveis de ambiente e testes de status para todas as requisições.
+
+*Critérios de conclusão:* postman/smart-neighborhood-sprint07.postman_collection.json executa no Runner sem falhas.",Rodrigo Gomes da Cunha,api,evidencias,sprint-07,Low,Sprint 07
+"Documentar as APIs (método, endpoint, corpo, respostas, códigos)",Task,"Documentação dos endpoints dos 3 serviços e da comunicação entre serviços.
+
+*Critérios de conclusão:* docs/api.md completo conforme seção 6.4.",Brunno Alves de Campos,documentacao,api,sprint-07,Medium,Sprint 07
+Documentar os testes unitários,Task,"Tabela microsserviço / funcionalidade / cenário / resultado esperado e instruções de execução.
+
+*Critérios de conclusão:* docs/testes-unitarios.md conforme seção 6.5.",Daniel Augusto dos Santos Monteiro,documentacao,testes,sprint-07,Medium,Sprint 07
+Elaborar o README.md com instruções de execução,Task,"Preparar ambiente, persistência, inicialização de cada serviço, portas, requisições, comunicação e testes.
+
+*Critérios de conclusão:* Um integrante que não participou consegue executar tudo seguindo apenas o README.",Rodrigo Gomes da Cunha,documentacao,sprint-07,,High,Sprint 07
+Revisar entrega e vincular artefatos no Jira,Task,"Conferir entregáveis da seção 8, adicionar links do repositório/artefatos nas tarefas e garantir que todas estejam em Done.
+
+*Critérios de conclusão:* Todas as tarefas atualizadas, com responsável e links para commits/arquivos.",Leonardo Gabriel Apaza Choque,documentacao,sprint-07,,Medium,Sprint 07
