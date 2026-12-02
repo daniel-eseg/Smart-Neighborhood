@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Enquete')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('enquetes')}"></nav>
+
+    <main>
+        <div class="container">
+            <a th:href="@{/enquetes}" class="small">&larr; Voltar para enquetes</a>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-2 mb-1 gap-2">
+                <h1 class="h3 mb-0" th:text="${enquete.pergunta}">Pergunta</h1>
+                <span th:if="${aberta}" class="sn-status sn-status-aberta-enquete">Aberta</span>
+                <span th:unless="${aberta}" class="sn-status sn-status-encerrada">Encerrada</span>
+            </div>
+            <p class="sn-meta" th:text="'Criada por ' + ${enquete.criadaPor.nome} + ' · votação até ' + ${#temporals.format(enquete.encerraEm, 'dd/MM/yyyy HH:mm')}">meta</p>
+            <p th:if="${enquete.descricao}" th:text="${enquete.descricao}">descrição</p>
+
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <div class="row g-4">
+                <!-- Votar: só aparece se a enquete está aberta e o usuário ainda não votou (RU-05) -->
+                <div class="col-12 col-lg-6" th:if="${aberta and meuVoto == null}">
+                    <form th:action="@{/enquetes/{id}/votar(id=${enquete.id})}" method="post" class="sn-card">
+                        <h2 class="h5 mb-3">Seu voto</h2>
+                        <label class="sn-opcao-voto" th:each="o : ${enquete.opcoes}">
+                            <input type="radio" name="opcaoId" class="form-check-input me-2" th:value="${o.id}" required>
+                            <span th:text="${o.texto}">Opção</span>
+                        </label>
+                        <p class="sn-meta">Cada pessoa vota uma única vez.</p>
+                        <button type="submit" class="btn btn-sn">Votar</button>
+                    </form>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="sn-card">
+                        <h2 class="h5 mb-1">Resultado parcial</h2>
+                        <p class="sn-meta" th:text="${totalVotos} + (${totalVotos == 1} ? ' voto' : ' votos')">0 votos</p>
+                        <div th:if="${meuVoto != null}" class="alert alert-success py-2"
+                             th:text="'Você votou em: ' + ${meuVoto.opcao.texto}">Você votou</div>
+                        <div th:each="r : ${resultado}" class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span th:text="${r.texto()}">Opção</span>
+                                <strong th:text="${r.votos()} + ' (' + ${r.percentual()} + '%)'">0 (0%)</strong>
+                            </div>
+                            <div class="sn-barra"><div th:style="'width:' + ${r.percentual()} + '%'"></div></div>
+                        </div>
+                    </div>
+
+                    <form th:if="${aberta}" sec:authorize="hasAnyRole('ADMIN','MODERADOR')"
+                          th:action="@{/enquetes/{id}/encerrar(id=${enquete.id})}" method="post"
+                          onsubmit="return confirm('Encerrar a votação agora?');">
+                        <button type="submit" class="btn btn-sn-perigo">Encerrar votação</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

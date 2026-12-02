@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Início')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('painel')}"></nav>
+
+    <main>
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0" th:text="'Olá, ' + ${usuario.nome} + '!'">Olá!</h1>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/ocorrencias/nova}" class="btn btn-sn" sec:authorize="hasRole('MORADOR')">+ Registrar ocorrência</a>
+                    <a th:href="@{/reservas/nova}" class="btn btn-sn-outline" sec:authorize="hasRole('MORADOR')">+ Reservar espaço</a>
+                    <a th:href="@{/avisos/novo}" class="btn btn-sn" sec:authorize="hasAnyRole('ADMIN','MODERADOR')">+ Publicar aviso</a>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <!-- Indicadores: cada número vem de uma consulta ao banco (PainelService) -->
+            <div class="row g-3 mb-4">
+                <th:block th:if="${usuario.morador}">
+                    <div class="col-6 col-lg-3">
+                        <a th:href="@{/ocorrencias}" class="sn-indicador">
+                            <span class="sn-indicador-valor" th:text="${minhasOcorrenciasEmAberto}">0</span>
+                            <span class="sn-indicador-rotulo">Minhas ocorrências em andamento</span>
+                        </a>
+                    </div>
+                </th:block>
+                <th:block th:unless="${usuario.morador}">
+                    <div class="col-6 col-lg-3">
+                        <a th:href="@{/ocorrencias}" class="sn-indicador">
+                            <span class="sn-indicador-valor" th:text="${ocorrenciasEmAberto}">0</span>
+                            <span class="sn-indicador-rotulo">Ocorrências em andamento</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="sn-indicador">
+                            <span class="sn-indicador-valor" th:text="${moradoresAtivos}">0</span>
+                            <span class="sn-indicador-rotulo">Contas ativas</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3" th:if="${usuario.admin}">
+                        <a th:href="@{/usuarios}" class="sn-indicador" th:classappend="${contasPendentes > 0} ? 'sn-indicador-alerta'">
+                            <span class="sn-indicador-valor" th:text="${contasPendentes}">0</span>
+                            <span class="sn-indicador-rotulo">Cadastros aguardando aprovação</span>
+                        </a>
+                    </div>
+                </th:block>
+                <div class="col-6 col-lg-3">
+                    <a th:href="@{/reservas}" class="sn-indicador">
+                        <span class="sn-indicador-valor" th:text="${reservasFuturas}">0</span>
+                        <span class="sn-indicador-rotulo">Reservas confirmadas na agenda</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-7">
+                    <div class="sn-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 mb-0">Avisos recentes</h2>
+                            <a th:href="@{/avisos}" class="small">Ver todos</a>
+                        </div>
+                        <p th:if="${#lists.isEmpty(avisosRecentes)}" class="mb-0">Nenhum aviso publicado.</p>
+                        <div th:each="a : ${avisosRecentes}" class="sn-aviso">
+                            <div>
+                                <span th:if="${a.importante}" class="sn-tag-importante">Importante</span>
+                                <strong th:text="${a.titulo}">Título</strong>
+                            </div>
+                            <div class="sn-meta" th:text="${#temporals.format(a.publicadoEm, 'dd/MM/yyyy HH:mm')} + ' · ' + ${a.autor.nome}">data</div>
+                            <div class="sn-aviso-texto mt-1" th:text="${#strings.abbreviate(a.conteudo, 220)}">texto</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="sn-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 mb-0">Enquetes abertas</h2>
+                            <a th:href="@{/enquetes}" class="small">Ver todas</a>
+                        </div>
+                        <p th:if="${#lists.isEmpty(enquetesAbertas)}" class="mb-0">Nenhuma enquete aberta no momento.</p>
+                        <div th:each="e : ${enquetesAbertas}" class="mb-2">
+                            <a th:href="@{/enquetes/{id}(id=${e.id})}" th:text="${e.pergunta}">pergunta</a>
+                            <div class="sn-meta" th:text="'Vota até ' + ${#temporals.format(e.encerraEm, 'dd/MM/yyyy HH:mm')}">prazo</div>
+                        </div>
+                    </div>
+
+                    <div class="sn-card" th:unless="${usuario.morador}">
+                        <h2 class="h5 mb-3">Ocorrências por status</h2>
+                        <div th:each="item : ${ocorrenciasPorStatus}" class="d-flex justify-content-between align-items-center mb-2">
+                            <a th:href="@{/ocorrencias(status=${item.key})}" class="sn-status text-decoration-none"
+                               th:classappend="'sn-status-' + ${#strings.toLowerCase(item.key.name())}"
+                               th:text="${item.key.descricao}">Aberta</a>
+                            <strong th:text="${item.value}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

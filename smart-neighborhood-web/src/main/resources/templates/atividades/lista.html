@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registro de atividades')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('atividades')}"></nav>
+
+    <main>
+        <div class="container">
+            <h1 class="h3 mb-1">Registro de atividades</h1>
+            <p class="sn-meta">Últimas 200 ações registradas no sistema (RS-04).</p>
+
+            <div th:if="${#lists.isEmpty(atividades)}" class="sn-card">Nenhuma atividade registrada.</div>
+
+            <div th:unless="${#lists.isEmpty(atividades)}" class="table-responsive">
+                <table class="sn-tabela">
+                    <thead>
+                        <tr><th>Quando</th><th>Usuário</th><th>Ação</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="a : ${atividades}">
+                            <td class="text-nowrap" th:text="${#temporals.format(a.quando, 'dd/MM/yyyy HH:mm:ss')}">data</td>
+                            <td th:text="${a.usuario}">email</td>
+                            <td th:text="${a.acao}">ação</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

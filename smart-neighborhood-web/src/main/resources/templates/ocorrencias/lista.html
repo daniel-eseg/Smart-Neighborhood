@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Ocorrências')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('ocorrencias')}"></nav>
+
+    <main>
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div>
+                    <h1 class="h3 mb-0">Ocorrências</h1>
+                    <div class="sn-meta" sec:authorize="hasRole('MORADOR')">Você vê apenas as ocorrências que registrou.</div>
+                </div>
+                <a th:href="@{/ocorrencias/nova}" class="btn btn-sn" sec:authorize="hasRole('MORADOR')">+ Registrar ocorrência</a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <form th:action="@{/ocorrencias}" method="get" class="sn-card">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-4">
+                        <label for="status" class="form-label">Status</label>
+                        <select id="status" name="status" class="form-select">
+                            <option value="">Todos</option>
+                            <option th:each="s : ${statusOpcoes}" th:value="${s}" th:text="${s.descricao}"
+                                    th:selected="${s == statusFiltro}">Aberta</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-sn">Filtrar</button>
+                        <a th:href="@{/ocorrencias}" class="btn btn-sn-outline">Limpar</a>
+                    </div>
+                </div>
+            </form>
+
+            <div th:if="${#lists.isEmpty(ocorrencias)}" class="sn-card">Nenhuma ocorrência encontrada.</div>
+
+            <div th:unless="${#lists.isEmpty(ocorrencias)}" class="table-responsive">
+                <table class="sn-tabela">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Título</th>
+                            <th>Categoria</th>
+                            <th>Local</th>
+                            <th sec:authorize="!hasRole('MORADOR')">Morador</th>
+                            <th>Registrada em</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="o : ${ocorrencias}">
+                            <td th:text="${o.id}">1</td>
+                            <td th:text="${o.titulo}">Título</td>
+                            <td th:text="${o.categoria.descricao}">Categoria</td>
+                            <td th:text="${o.localizacao}">Local</td>
+                            <td sec:authorize="!hasRole('MORADOR')" th:text="${o.autor.nome}">Morador</td>
+                            <td th:text="${#temporals.format(o.criadaEm, 'dd/MM/yyyy HH:mm')}">data</td>
+                            <td>
+                                <span class="sn-status" th:classappend="'sn-status-' + ${#strings.toLowerCase(o.status.name())}"
+                                      th:text="${o.status.descricao}">Aberta</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/ocorrencias/{id}(id=${o.id})}" class="btn btn-sm btn-sn-outline">Abrir</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

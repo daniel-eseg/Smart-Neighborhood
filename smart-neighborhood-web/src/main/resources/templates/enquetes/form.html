@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nova enquete')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('enquetes')}"></nav>
+
+    <main>
+        <div class="container">
+            <h1 class="h3 mb-3">Nova enquete</h1>
+
+            <form th:action="@{/enquetes/salvar}" th:object="${enquete}" method="post" class="sn-card" novalidate>
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                    <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="pergunta" class="form-label">Pergunta</label>
+                    <input type="text" th:field="*{pergunta}" class="form-control" th:errorclass="is-invalid">
+                    <div class="sn-erro-campo" th:if="${#fields.hasErrors('pergunta')}" th:errors="*{pergunta}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="descricao" class="form-label">Descrição <span class="sn-meta">(opcional)</span></label>
+                    <textarea th:field="*{descricao}" rows="2" class="form-control" th:errorclass="is-invalid"></textarea>
+                    <div class="sn-erro-campo" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}"></div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-7">
+                        <label for="opcoes" class="form-label">Opções (uma por linha, de 2 a 10)</label>
+                        <textarea th:field="*{opcoes}" rows="5" class="form-control" th:errorclass="is-invalid"
+                                  placeholder="Sábado&#10;Domingo"></textarea>
+                        <div class="sn-erro-campo" th:if="${#fields.hasErrors('opcoes')}" th:errors="*{opcoes}"></div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label for="encerraEm" class="form-label">Votação termina em</label>
+                        <input type="datetime-local" th:field="*{encerraEm}" class="form-control" th:errorclass="is-invalid">
+                        <div class="sn-erro-campo" th:if="${#fields.hasErrors('encerraEm')}" th:errors="*{encerraEm}"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-sn">Criar enquete</button>
+                    <a th:href="@{/enquetes}" class="btn btn-sn-outline">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservar espaço')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('reservas')}"></nav>
+
+    <main>
+        <div class="container">
+            <h1 class="h3 mb-3">Reservar espaço</h1>
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <form th:action="@{/reservas/salvar}" th:object="${reserva}" method="post" class="sn-card" novalidate>
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="espacoId" class="form-label">Espaço</label>
+                            <select th:field="*{espacoId}" class="form-select" th:errorclass="is-invalid">
+                                <option value="">Selecione...</option>
+                                <option th:each="e : ${espacos}" th:value="${e.id}" th:text="${e.nome}">Salão</option>
+                            </select>
+                            <div class="sn-erro-campo" th:if="${#fields.hasErrors('espacoId')}" th:errors="*{espacoId}"></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label for="inicio" class="form-label">Início</label>
+                                <input type="datetime-local" th:field="*{inicio}" class="form-control" th:errorclass="is-invalid">
+                                <div class="sn-erro-campo" th:if="${#fields.hasErrors('inicio')}" th:errors="*{inicio}"></div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label for="fim" class="form-label">Término</label>
+                                <input type="datetime-local" th:field="*{fim}" class="form-control" th:errorclass="is-invalid">
+                                <div class="sn-erro-campo" th:if="${#fields.hasErrors('fim')}" th:errors="*{fim}"></div>
+                            </div>
+                        </div>
+                        <p class="sn-meta mt-3 mb-0">Duração máxima de 8 horas. Horários já reservados são bloqueados automaticamente.</p>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-sn">Confirmar reserva</button>
+                            <a th:href="@{/reservas}" class="btn btn-sn-outline">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="sn-card">
+                        <h2 class="h5">Horários já reservados</h2>
+                        <p th:if="${#lists.isEmpty(agenda)}" class="mb-0">Nenhuma reserva na agenda. Todos os horários estão livres.</p>
+                        <ul class="list-unstyled mb-0">
+                            <li th:each="r : ${agenda}" th:if="${r.confirmada}" class="mb-1">
+                                <strong th:text="${r.espaco.nome}">Salão</strong>:
+                                <span th:text="${#temporals.format(r.inicio, 'dd/MM HH:mm')} + ' às ' + ${#temporals.format(r.fim, 'dd/MM HH:mm')}">horário</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Reservas')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('reservas')}"></nav>
+
+    <main>
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0">Espaços e reservas</h1>
+                <a th:href="@{/reservas/nova}" class="btn btn-sn" sec:authorize="hasRole('MORADOR')">+ Reservar espaço</a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <!-- Espaços comuns -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-lg-3" th:each="e : ${espacos}">
+                    <div class="sn-card h-100 mb-0 d-flex flex-column">
+                        <h2 class="h6 mb-1" th:text="${e.nome}">Salão</h2>
+                        <div class="sn-meta" th:text="${e.descricao}">descrição</div>
+                        <div class="sn-meta mb-2" th:text="'Até ' + ${e.capacidade} + ' pessoas'">capacidade</div>
+                        <a th:href="@{/reservas/nova(espacoId=${e.id})}" class="btn btn-sm btn-sn-outline mt-auto"
+                           sec:authorize="hasRole('MORADOR')">Reservar</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Minhas reservas (morador) -->
+            <section th:if="${minhas != null}" class="mb-4">
+                <h2 class="h5">Minhas reservas</h2>
+                <div th:if="${#lists.isEmpty(minhas)}" class="sn-card">Você ainda não fez nenhuma reserva.</div>
+                <div th:unless="${#lists.isEmpty(minhas)}" class="table-responsive">
+                    <table class="sn-tabela">
+                        <thead>
+                            <tr><th>Espaço</th><th>Início</th><th>Término</th><th>Status</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${minhas}">
+                                <td th:text="${r.espaco.nome}">Salão</td>
+                                <td th:text="${#temporals.format(r.inicio, 'dd/MM/yyyy HH:mm')}">início</td>
+                                <td th:text="${#temporals.format(r.fim, 'dd/MM/yyyy HH:mm')}">fim</td>
+                                <td><span class="sn-status" th:classappend="'sn-status-' + ${#strings.toLowerCase(r.status.name())}"
+                                          th:text="${r.status.descricao}">Confirmada</span></td>
+                                <td class="text-end">
+                                    <form th:if="${r.confirmada}" th:action="@{/reservas/{id}/cancelar(id=${r.id})}" method="post"
+                                          onsubmit="return confirm('Cancelar esta reserva?');">
+                                        <button type="submit" class="btn btn-sm btn-sn-perigo">Cancelar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Agenda da comunidade -->
+            <section>
+                <h2 class="h5">Agenda da comunidade</h2>
+                <div th:if="${#lists.isEmpty(agenda)}" class="sn-card">Nenhuma reserva na agenda.</div>
+                <div th:unless="${#lists.isEmpty(agenda)}" class="table-responsive">
+                    <table class="sn-tabela">
+                        <thead>
+                            <tr><th>Espaço</th><th>Início</th><th>Término</th><th>Reservado por</th><th>Status</th>
+                                <th sec:authorize="hasRole('ADMIN')"></th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${agenda}">
+                                <td th:text="${r.espaco.nome}">Salão</td>
+                                <td th:text="${#temporals.format(r.inicio, 'dd/MM/yyyy HH:mm')}">início</td>
+                                <td th:text="${#temporals.format(r.fim, 'dd/MM/yyyy HH:mm')}">fim</td>
+                                <td th:text="${r.morador.nome}">Morador</td>
+                                <td><span class="sn-status" th:classappend="'sn-status-' + ${#strings.toLowerCase(r.status.name())}"
+                                          th:text="${r.status.descricao}">Confirmada</span></td>
+                                <td class="text-end" sec:authorize="hasRole('ADMIN')">
+                                    <form th:if="${r.confirmada}" th:action="@{/reservas/{id}/cancelar(id=${r.id})}" method="post"
+                                          onsubmit="return confirm('Cancelar esta reserva como administrador?');">
+                                        <button type="submit" class="btn btn-sm btn-sn-perigo">Cancelar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

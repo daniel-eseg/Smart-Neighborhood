@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Enquetes')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('enquetes')}"></nav>
+
+    <main>
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0">Enquetes da comunidade</h1>
+                <a th:href="@{/enquetes/nova}" class="btn btn-sn" sec:authorize="hasAnyRole('ADMIN','MODERADOR')">+ Nova enquete</a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <div th:if="${#lists.isEmpty(enquetes)}" class="sn-card">Nenhuma enquete criada.</div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6" th:each="e : ${enquetes}">
+                    <a th:href="@{/enquetes/{id}(id=${e.id})}" class="sn-indicador">
+                        <div class="d-flex justify-content-between gap-2 mb-1">
+                            <strong th:text="${e.pergunta}">Pergunta</strong>
+                            <span th:if="${abertas[e.id]}" class="sn-status sn-status-aberta-enquete">Aberta</span>
+                            <span th:unless="${abertas[e.id]}" class="sn-status sn-status-encerrada">Encerrada</span>
+                        </div>
+                        <span class="sn-meta"
+                              th:text="${e.opcoes.size()} + ' opções · até ' + ${#temporals.format(e.encerraEm, 'dd/MM/yyyy HH:mm')}">meta</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

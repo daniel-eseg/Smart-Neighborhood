@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entrar')}"></head>
+<body class="sn-login">
+    <main class="d-flex align-items-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-sm-9 col-md-6 col-lg-4">
+                    <div class="text-center mb-4">
+                        <div class="sn-login-marca">Smart<span>Neighborhood</span></div>
+                        <div class="small">A comunidade do seu bairro em um só lugar</div>
+                    </div>
+
+                    <!-- O POST /login é processado pelo Spring Security; th:action inclui o token CSRF -->
+                    <form th:action="@{/login}" method="post" class="sn-card">
+                        <h1 class="h4 mb-3">Entrar</h1>
+
+                        <div th:if="${param.error}" class="alert alert-danger" role="alert">E-mail ou senha inválidos.</div>
+                        <div th:if="${param.inativa}" class="alert alert-warning" role="alert">
+                            Sua conta ainda não foi aprovada pela administração ou está desativada.
+                        </div>
+                        <div th:if="${param.sair}" class="alert alert-success" role="alert">Você saiu do sistema.</div>
+                        <div th:if="${param.cadastrado}" class="alert alert-success" role="alert">
+                            Cadastro enviado! Você poderá entrar assim que a administração aprovar sua conta.
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-mail</label>
+                            <input type="email" id="email" name="email" class="form-control" autocomplete="username" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Senha</label>
+                            <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-sn w-100">Entrar</button>
+
+                        <p class="text-center small mt-3 mb-0">
+                            Mora no bairro e ainda não tem conta? <a th:href="@{/cadastro}">Cadastre-se</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

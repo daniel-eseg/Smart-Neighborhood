@@ -1,0 +1,50 @@
+# Blueprint do Render (Infraestrutura como código): https://render.com/docs/blueprint-spec
+# No Render: New > Blueprint > escolha este repositório. Ele cria o banco e o serviço web abaixo.
+
+databases:
+  - name: smart-neighborhood-db
+    plan: free                      # PostgreSQL gratuito (expira 30 dias após a criação)
+    region: virginia
+    databaseName: smart_neighborhood
+    user: smart_neighborhood
+
+services:
+  - type: web
+    name: smart-neighborhood
+    runtime: docker
+    plan: free
+    region: virginia                # mesma região do banco (conexão interna)
+    dockerfilePath: ./smart-neighborhood-web/Dockerfile
+    dockerContext: ./smart-neighborhood-web
+    healthCheckPath: /actuator/health
+    # O deploy é disparado pelo GitHub Actions (deploy hook) só depois que os testes passam.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Dados de conexão preenchidos automaticamente a partir do banco acima
+      - key: DB_HOST
+        fromDatabase:
+          name: smart-neighborhood-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: smart-neighborhood-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: smart-neighborhood-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: smart-neighborhood-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: smart-neighborhood-db
+          property: password
+      # Senhas pedidas pelo Render na criação do Blueprint (não ficam no Git)
+      - key: SN_SENHA_ADMIN         # senha do admin@bairro.com (obrigatória)
+        sync: false
+      - key: SN_SENHA_DEMO          # senha dos usuários de demonstração (opcional; vazia = sem dados de exemplo)
+        sync: false

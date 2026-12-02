@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  POM agregador: serve apenas para compilar/testar os 3 microsservicos com um unico comando
-  (mvn test). Cada microsservico continua sendo um projeto Spring Boot independente,
-  com seu proprio pom.xml, banco de dados e porta.
+  POM agregador do repositório: ao abrir a pasta raiz no IntelliJ, ele importa todos os projetos Maven.
+  Cada projeto continua independente, com seu próprio pom.xml:
+    - FES - Sprint 07 - Microsserviços: os 3 microsserviços (Java 17, Spring Boot 3.5)
+    - smart-neighborhood-web: aplicação web da Sprint 08, publicada no Render (Java 21, Spring Boot 4)
+  "mvn test" aqui na raiz roda os testes de todos eles (precisa de JDK 21).
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>br.com.smartneighborhood</groupId>
-    <artifactId>smart-neighborhood-microsservicos</artifactId>
+    <artifactId>smart-neighborhood</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
-    <name>Smart Neighborhood - Microsservicos (Sprint 07)</name>
+    <name>Smart Neighborhood (repositorio)</name>
 
     <modules>
-        <module>usuarios-service</module>
-        <module>ocorrencias-service</module>
-        <module>reservas-service</module>
+        <module>FES - Sprint 07 - Microsserviços</module>
+        <module>smart-neighborhood-web</module>
     </modules>
 </project>

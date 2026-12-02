@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Avisos')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('avisos')}"></nav>
+
+    <main>
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0">Mural de avisos</h1>
+                <a th:href="@{/avisos/novo}" class="btn btn-sn" sec:authorize="hasAnyRole('ADMIN','MODERADOR')">+ Publicar aviso</a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <div th:if="${#lists.isEmpty(avisos)}" class="sn-card">Nenhum aviso publicado.</div>
+
+            <article th:each="a : ${avisos}" class="sn-card" th:classappend="${a.importante} ? 'sn-card-destaque'">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <div>
+                        <span th:if="${a.importante}" class="sn-tag-importante">Importante</span>
+                        <h2 class="h5 d-inline" th:text="${a.titulo}">Título</h2>
+                        <div class="sn-meta mt-1"
+                             th:text="'Publicado em ' + ${#temporals.format(a.publicadoEm, 'dd/MM/yyyy HH:mm')} + ' por ' + ${a.autor.nome}">meta</div>
+                    </div>
+                    <form th:action="@{/avisos/{id}/excluir(id=${a.id})}" method="post"
+                          sec:authorize="hasAnyRole('ADMIN','MODERADOR')"
+                          onsubmit="return confirm('Excluir este aviso?');">
+                        <button type="submit" class="btn btn-sm btn-sn-perigo">Excluir</button>
+                    </form>
+                </div>
+                <p class="sn-aviso-texto mt-3 mb-0" th:text="${a.conteudo}">Conteúdo</p>
+            </article>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

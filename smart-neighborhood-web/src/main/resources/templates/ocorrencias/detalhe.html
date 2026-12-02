@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Ocorrência')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('ocorrencias')}"></nav>
+
+    <main>
+        <div class="container">
+            <a th:href="@{/ocorrencias}" class="small">&larr; Voltar para ocorrências</a>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-2 mb-3 gap-2">
+                <h1 class="h3 mb-0" th:text="'#' + ${ocorrencia.id} + ' · ' + ${ocorrencia.titulo}">Ocorrência</h1>
+                <span class="sn-status" th:classappend="'sn-status-' + ${#strings.toLowerCase(ocorrencia.status.name())}"
+                      th:text="${ocorrencia.status.descricao}">Aberta</span>
+            </div>
+
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-7">
+                    <div class="sn-card">
+                        <h2 class="h6 text-uppercase sn-meta">Andamento</h2>
+                        <!-- Linha do tempo: etapas já percorridas, a atual e as próximas -->
+                        <ul class="sn-fluxo mb-4">
+                            <li th:each="s : ${statusOpcoes}" th:text="${s.descricao}"
+                                th:classappend="${s == ocorrencia.status} ? 'atual' : (${s.ordinal() < ocorrencia.status.ordinal()} ? 'feito' : '')">Aberta</li>
+                        </ul>
+
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Categoria</dt>
+                            <dd class="col-sm-8" th:text="${ocorrencia.categoria.descricao}">Categoria</dd>
+                            <dt class="col-sm-4">Local</dt>
+                            <dd class="col-sm-8" th:text="${ocorrencia.localizacao}">Local</dd>
+                            <dt class="col-sm-4">Registrada por</dt>
+                            <dd class="col-sm-8" th:text="${ocorrencia.autor.nome}">Morador</dd>
+                            <dt class="col-sm-4">Registrada em</dt>
+                            <dd class="col-sm-8" th:text="${#temporals.format(ocorrencia.criadaEm, 'dd/MM/yyyy HH:mm')}">data</dd>
+                            <dt class="col-sm-4">Descrição</dt>
+                            <dd class="col-sm-8 sn-aviso-texto" th:text="${ocorrencia.descricao}">Descrição</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="sn-card" th:if="${ocorrencia.atualizadaEm != null}">
+                        <h2 class="h5">Resposta da administração</h2>
+                        <p class="sn-meta mb-2"
+                           th:text="'Atualizada em ' + ${#temporals.format(ocorrencia.atualizadaEm, 'dd/MM/yyyy HH:mm')} + ' por ' + ${ocorrencia.atualizadaPor.nome}">meta</p>
+                        <p class="mb-0 sn-aviso-texto" th:text="${ocorrencia.respostaAdmin} ?: 'Status atualizado sem comentário.'">resposta</p>
+                    </div>
+
+                    <!-- Só o ADMIN altera o status; o SecurityConfig também bloqueia o POST para os outros perfis -->
+                    <form sec:authorize="hasRole('ADMIN')" th:unless="${ocorrencia.status.final}"
+                          th:action="@{/ocorrencias/{id}/status(id=${ocorrencia.id})}" th:object="${statusForm}"
+                          method="post" class="sn-card" novalidate>
+                        <h2 class="h5">Atualizar status</h2>
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Novo status</label>
+                            <select th:field="*{status}" class="form-select" th:errorclass="is-invalid">
+                                <option value="">Selecione...</option>
+                                <option th:each="s : ${proximosStatus}" th:value="${s}" th:text="${s.descricao}">Em análise</option>
+                            </select>
+                            <div class="sn-erro-campo" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="resposta" class="form-label">Resposta ao morador <span class="sn-meta">(opcional)</span></label>
+                            <textarea th:field="*{resposta}" rows="3" class="form-control" th:errorclass="is-invalid"></textarea>
+                            <div class="sn-erro-campo" th:if="${#fields.hasErrors('resposta')}" th:errors="*{resposta}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-sn">Salvar status</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>
