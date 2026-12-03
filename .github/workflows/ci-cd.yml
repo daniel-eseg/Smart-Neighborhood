@@ -2,7 +2,7 @@
 #
 #  push / pull request ──► [web] testes + .jar ──┐
 #                          [microsservicos]  ────┼──► [deploy] dispara o deploy no Render
-#                          [docker] build ───────┘      (só em push na main, se tudo passou)
+#                          [docker] build ───────┘      (push ou execução manual na main, se tudo passou)
 #
 # Segredos e variáveis (GitHub > Settings > Secrets and variables > Actions):
 #   secrets.RENDER_DEPLOY_HOOK_URL  URL do Deploy Hook do serviço no Render (Settings > Deploy Hook)
@@ -111,7 +111,8 @@ jobs:
   deploy:
     name: Deploy no Render
     needs: [web, microsservicos, docker]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Deploy em push na main ou ao rodar manualmente (Run workflow) na main; nunca em pull request
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: producao
     concurrency:

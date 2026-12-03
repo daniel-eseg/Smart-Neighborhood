@@ -127,7 +127,7 @@ Arquivo: [`/.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml). Roda 
 ```
 push / PR ──► web             JDK 21, ./mvnw verify (52 testes), publica relatório e .jar ──┐
           ──► microsservicos  JDK 17, mvn test nos 3 serviços da Sprint 07 (30 testes)  ───┼──► deploy
-          ──► docker          docker build com o mesmo Dockerfile do Render ───────────────┘   (só push na main)
+          ──► docker          docker build com o mesmo Dockerfile do Render ───────────────┘   (push ou manual na main)
                                                                                                1. chama o Deploy Hook do Render
                                                                                                2. espera /actuator/health = UP
 ```
